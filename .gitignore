@@ -1,0 +1,10 @@
+# executables
+scanner
+statSem
+
+# test files
+test?.text
+
+# other
+temp_rw
+.vscode

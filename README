@@ -1,0 +1,9 @@
+option:{3} FSA table is located at line 28 of the "scanner.c" file
+the driver is the function "token scanner()" in the same file "scanner.c"
+
+the parser is in the parser file, i belive its functional, im tired
+
+for static semantics i'm using the Local option, the code for this is located in the staticSemantics.c file
+
+this program can be called as "statSem [file name]"
+in place of a file name it can also accept an input stream
