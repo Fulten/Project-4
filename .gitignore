@@ -1,6 +1,7 @@
 # executables
 scanner
 statSem
+compfs
 
 # test files
 test?.text
@@ -8,3 +9,6 @@ test?.text
 # other
 temp_rw
 .vscode
+
+#output
+test?.text.asm

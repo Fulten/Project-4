@@ -1,3 +1,4 @@
+Storage=Local
 option:{3} FSA table is located at line 28 of the "scanner.c" file
 the driver is the function "token scanner()" in the same file "scanner.c"
 

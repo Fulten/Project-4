@@ -8,7 +8,6 @@
 #include "scanner.h"
 #include "token.h"
 
-
 #define STACKSIZE 128
 
 typedef struct tokenStruct token;

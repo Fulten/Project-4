@@ -7,6 +7,7 @@
 
 #include "parser.h"
 #include "staticSemantics.h"
+#include "compiler.h"
 
 int main(int argc, char** argv) {
 
@@ -57,10 +58,14 @@ int main(int argc, char** argv) {
         printf("Scanner Test: Returned Success!\n");
 		remove("temp_rw");
 
+		// DEBUG
 		//printParseTree(root);
 
 		// run the static semantics check
 		staticSemantics(root);
+
+		// run code generation
+		compiler(root, fileName);
 
         return EXIT_SUCCESS;
     }
