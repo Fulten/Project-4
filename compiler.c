@@ -20,8 +20,17 @@ enum tokenID
 static void push(char* str);
 static void pop();
 static int find(char* str);
-static void variables(token* node);
-static void bodyStatments(token* node);
+// parse tree
+static void vars(token* node);
+static void block(token* node);
+static void stats(token* node);
+static void mstat(token* node);
+
+static void stat(token* node);
+static void cin(token* node);
+static void cout(token* node);
+
+static void expr(token* node);
 
 // stack for storing variables in use
 static char* stack[STACKSIZE];
@@ -38,10 +47,12 @@ static int varCount = 0;
 
 static FILE* filePtr;
 
+// code gen, defines compiler variables and STOP statement
+// begin <vars> <block> end
+// c1    c2     c3      c4
 void compiler(token* root, char* fileName) {
     char compiledFileName[512];
     if (root) {
-        // begin <vars> <block> end
         // this should never happen as it's verified multiple times, but caution is usally not a bad idea
         if (strcmp(root->tokenInstance, "<program>") != 0) {
             printf("COMPILER ERROR: Passed an invalid parse tree, root node should be <program>\n");
@@ -53,13 +64,13 @@ void compiler(token* root, char* fileName) {
         // and open the file
         filePtr = fopen(compiledFileName, "w");
 
-        // first the globals
-        variables(root->child2); // <vars>
-        // then the body statments
-        bodyStatments(root->child3); // <block>
+        vars(root->child2); // <vars>
+        block(root->child3); // <block>
 
         // print the stop command
         fprintf(filePtr, "STOP\n");
+        // variable used to store temporary data
+        fprintf(filePtr, "buff 0\n");
 
         // close the file
 		fclose(filePtr);
@@ -70,105 +81,138 @@ void compiler(token* root, char* fileName) {
     }
 }
 
-// no code generation
-// empty | identifier Identifier := Integer ; <vars>
-static void variables(token* node) {
+// code gen, puts variables onto the stack
+// empty | identifier Identifier := Integer ;  <vars>
+//       | c1         c2         c3 c4      c5 c6
+static void vars(token* node) {
     // the Identifier will always occupie child2
     // if there is no node in child2 then we are at the end of the list, return
     if (node != NULL && strcmp(node->tokenInstance, "<vars>") == 0) {
-
         // the identifier's name
         char* tkInstance = node->child2->tokenInstance;
         // identifiers value
         int tkValue = atoi(node->child4->tokenInstance);
         // if it already exists in the stack, then its a redefinition
         if (find(tkInstance) >= 0) {
-            printf("STATIC SEMANTICS ERROR: redefinition of variable at line.char: %s\n", node->child2->location);
+            printf("COMPILER: how did we get here, redefinition after staticSem Check line.char: %s\n", node->child2->location);
             exit(1);
         }
         
-        loopCount++;
-        printf("%d %d", loopCount, tkValue);
-
+        // TODO
+        printf("%d %d\n", loopCount, tkValue);
 
         push(tkInstance);
         varCount++;
 
+        // empty ACC
+        fprintf(filePtr, "MULT 0\n");
+        // put variable into ACC
+        fprintf(filePtr, "ADD %d\n", tkValue);
+        // write the data onto the top of the stack
+        fprintf(filePtr, "STACKW 0\n");
+
         // next in the line
-        variables(node->child6);
+        vars(node->child6);
     }
 }
 
-static void bodyStatments(token* node) {
-    // <block> will always occupy child1
-    // <vars> means a variable definition
+// no code gen, contains first a vars non terminal then a stats nonterminal
+// {  <vars> <stats> }
+// c1 c2     c3      c4
+static void block(token* node) {
     // a tokId of IDENT_tk means a variable is being refrenced
     if (node) {
-        // we have a var being defined
-        if (strcmp(node->tokenInstance, "<vars>") == 0) {
-            // pass it to the node function
-            variables(node);
-            return;
-        }
-
         // store the current varCount in case we need it
         int lastVarCount = varCount;
-        // if we're at the start of a block
-        if (strcmp(node->tokenInstance, "<block>") == 0) {
-            // set the varCount to zero for the current block
-            varCount = 0;
-        }
+        // we're at the start of a block
+        varCount = 0;
+        
+        vars(node->child2);
+        stats(node->child3);
 
-        // if tokId is IDENT_tk then we got an identifier being refrenced
-        if (node->tokId == IDENT_tk) {
-            // if a we cannot find the variable in the stack, then its undefined
-            if (find(node->tokenInstance) < 0) {
-                printf("STATIC SEMANTICS ERROR: undefined variable: %s line.char: %s\n", node->tokenInstance, node->location);
-                exit(1);
-            }
+        // pop off all the variables from the block we're exiting
+        int i;
+        for (i = 0; i < varCount; i++) {
+            pop();
         }
-
-        // recursivly go through each node
-        if(node->child1) {
-            bodyStatments(node->child1);
-        }
-        if(node->child2) {
-            bodyStatments(node->child2);
-        }
-        if(node->child3) {
-            bodyStatments(node->child3);
-        }
-        if(node->child4) {
-            bodyStatments(node->child4);
-        }
-        if(node->child5) {
-            bodyStatments(node->child5);
-        }
-        if(node->child6) {
-            bodyStatments(node->child6);
-        }
-        if(node->child7) {
-            bodyStatments(node->child7);
-        }
-        if(node->child8) {
-            bodyStatments(node->child8);
-        }
-        if(node->child9) {
-            bodyStatments(node->child9);
-        }
-
-        // if we're at the end of a block
-        if (strcmp(node->tokenInstance, "<block>") == 0) {
-            // pop off all the variables from the block we're exiting
-            int i;
-            for (i = 0; i < varCount; i++) {
-                pop();
-            }
-            // restore the varCount to what it was before
-            varCount = lastVarCount;
-        }
+        // restore the varCount to what it was before
+        varCount = lastVarCount;
+        
     }
 }
+
+// <stat> <mStat>
+// c1     c2
+static void stats(token* node) {
+    if (node) {
+        stat(node->child1);
+        mstat(node->child2);
+    }
+}
+
+// no code gen, no nonterminals
+// empty | <stat> <mStat>
+//       | c1     c2
+static void mstat(token* node) {
+    if (node) {
+        stat(node->child1);
+        mstat(node->child2);
+    }
+}
+
+// no code gen, we essentially only care about the contents of child1
+// <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; | <assign> ; | <goto> ; | <label> ;
+// c1   c2| c1    c2| c1      | c1   c2| c1      c2| c1      c2| c1       c2| c1     c2| c1      c2
+static void stat(token* node) {
+    if (node) {
+        if (!strcmp(node->child1->tokenInstance, "<in>")) {
+            cin(node->child1);
+        }
+        if (!strcmp(node->child1->tokenInstance, "<out>")) {
+            cout(node->child1);
+        }
+        // TODO
+    }
+}
+
+// code gen, loads input into a variable
+// cin Identifier
+// c1  c2
+static void cin(token* node) {
+    if (node) {
+        // read input into buffer
+        fprintf(filePtr, "READ buff\n");
+        // store that input into the ACC
+        fprintf(filePtr, "LOAD buff\n");
+
+        // the hard part, put the ACC into the identifier
+        int pos = find(node->child2->tokenInstance);
+
+        fprintf(filePtr, "STACKW %d\n", pos);
+    }
+}
+
+// code gen, outputs a variables data
+// out <expr>
+// c1  c2
+static void cout(token* node) {
+    if (node) {
+        expr(node);
+        // the ACC should hold the evaluation of the expression
+        // store the ACC into buff
+        fprintf(filePtr, "STORE buff\n");
+        // write buff to output
+        fprintf(filePtr, "WRITE buff\n");
+    }
+}
+
+
+static void expr(token* node) {
+    if (node) {
+        // TODO
+    }
+}
+
 
 // adds a token to the stack
 static void push(char* str) {
@@ -179,6 +223,9 @@ static void push(char* str) {
 		printf("STATIC SEMANTICS ERROR: STACK OVERFLOW failed to insert value \"%s\" onto the stack. Token at line: %d, char: %d\n", str, tkLine, tkChar);
         exit(1);
     }
+
+    // allocate room on the statck
+    fprintf(filePtr, "PUSH\n");
 
     // else save the string to the stack
     stack[stackPosition] = malloc(sizeof(char) * 64);
@@ -192,6 +239,9 @@ static void pop() {
 		printf("STATIC SEMANTICS ERROR: Attempted to deallocate an empty stack. Token at line: %d, char: %d\n", tkLine, tkChar);
         exit(1);
     }
+
+    // deallocate the stack
+    fprintf(filePtr, "POP\n");
 
     // free the stack entry
     free(stack[stackPosition]);
