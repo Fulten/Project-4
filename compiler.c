@@ -31,6 +31,13 @@ static void cin(token* node);
 static void cout(token* node);
 
 static void expr(token* node);
+static void exprPrime(token* node);
+static void N(token* node);
+static void NPrime(token* node);
+static void A(token* node);
+static void APrime(token* node);
+static void M(token* node);
+static void R(token* node);
 
 // stack for storing variables in use
 static char* stack[STACKSIZE];
@@ -206,14 +213,101 @@ static void cout(token* node) {
     }
 }
 
-
+// no code gen, no nonterminals
+// <N> <exprPrime>
+// c1  c2
 static void expr(token* node) {
+    if (node) {
+        N(node);
+        exprPrime(node);
+    }
+}
+
+// -  <expr> | empty
+// c1 c2     |
+static void exprPrime(token* node) {
+    if (node) {
+        // TODO
+    }
+}
+
+// no code gen, no nonterminals
+// <A> <NPrime>
+// c1  c2
+static void N(token* node) {
+    if (node) {
+        A(node);
+        NPrime(node);
+    }
+}
+
+// +  <NPrime> | *  <NPrime> | empty
+// c1 c2       | c1 c2       |
+static void NPrime(token* node) {
+    if (node) {
+        // TODO
+    }
+}
+
+// no codegen
+// <M> <APrime>
+// c1  c2
+static void A(token* node) {
+    if (node) {
+        M(node);
+        APrime(node);
+    }
+}
+
+// /  <M> <APrime> | empty
+// c1 c2  c3       |
+static void APrime(token* node) {
     if (node) {
         // TODO
     }
 }
 
 
+// code gen
+//  :<M> | <R>
+// c1 c2 | c1
+static void M(token* node) {
+    if (node) {
+        // negation
+        if (node->child1->tokId == OP_tk && *node->child1->tokenInstance == ':') {
+            // multiply ACC by -1
+        }
+        // otherwise R
+        else {
+            R(node);
+        }
+    }
+}
+
+// (  <expr>  ) | Identifier | Integer
+// c1 c2      c3| c1         | c1
+static void R(token* node) {
+    if (node) {
+        // ( <expr> )
+        if (node->child1->tokId == DELIM_tk || *node->child1->tokenInstance == '(') {
+            // TODO
+            expr(node);
+        }
+        // identifier
+        else if (node->child1->tokId == IDENT_tk) {
+            // identifier being refrenced
+            // load the identifier into the ACC
+            int pos = find(node->child2->tokenInstance);
+            fprintf(filePtr, "STACKR %d\n", pos);
+        }
+        // number
+        else if (node->child1->tokId == NUM_tk) {
+            // numerical constant
+            // TODO
+        }
+
+    }
+}
 // adds a token to the stack
 static void push(char* str) {
     stackPosition++;
