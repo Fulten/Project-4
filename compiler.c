@@ -20,6 +20,9 @@ enum tokenID
 static void push(char* str);
 static void pop();
 static int find(char* str);
+static int getTempVar();
+static void freeTempVar(int tempVar);
+
 // parse tree
 static void vars(token* node);
 static void block(token* node);
@@ -46,6 +49,10 @@ static int stackPosition = -1;
 // keep track of each loop in the program to prevent collisions
 //static int loopCount = 0;
 
+// information for temporary variables
+// -1 means uninitilized, 0 means free, 1 means in use
+int tempVarsInUse[STACKSIZE];
+
 // store info for debugging
 static int tkLine = 0;
 static int tkChar = 0;
@@ -59,6 +66,7 @@ static FILE* filePtr;
 // c1    c2     c3      c4
 void compiler(token* root, char* fileName) {
     char compiledFileName[512];
+    memset(tempVarsInUse, -1, sizeof(tempVarsInUse));
     if (root) {
         // this should never happen as it's verified multiple times, but caution is usally not a bad idea
         if (strcmp(root->tokenInstance, "<program>") != 0) {
@@ -76,8 +84,12 @@ void compiler(token* root, char* fileName) {
 
         // print the stop command
         fprintf(filePtr, "STOP\n");
-        // variable used to store temporary data
-        fprintf(filePtr, "_buff 0\n");
+        // temp variables used to store data
+        int i = 0;
+        while(tempVarsInUse[i] > -1 && i < STACKSIZE) {
+            fprintf(filePtr, "_t%d 0\n", i);
+            i++;
+        }
 
         // close the file
 		fclose(filePtr);
@@ -182,10 +194,14 @@ static void stat(token* node) {
 // c1  c2
 static void cin(token* node) {
     if (node) {
+        int tempVar = getTempVar();
+
         // read input into buffer
-        fprintf(filePtr, "READ _buff\n");
+        fprintf(filePtr, "READ _t%d\n", tempVar);
         // store that input into the ACC
-        fprintf(filePtr, "LOAD _buff\n");
+        fprintf(filePtr, "LOAD _t%d\n", tempVar);
+
+        freeTempVar(tempVar);
 
         // the hard part, put the ACC into the identifier
         int pos = find(node->child2->tokenInstance);
@@ -199,12 +215,14 @@ static void cin(token* node) {
 // c1  c2
 static void cout(token* node) {
     if (node) {
+        int tempVar = getTempVar();
         expr(node->child2);
         // the ACC should hold the evaluation of the expression
         // store the ACC into buff
-        fprintf(filePtr, "STORE _buff\n");
+        fprintf(filePtr, "STORE _t%d\n", tempVar);
         // write buff to output
-        fprintf(filePtr, "WRITE _buff\n");
+        fprintf(filePtr, "WRITE _t%d\n", tempVar);
+        freeTempVar(tempVar);
     }
 }
 
@@ -370,12 +388,17 @@ static int find(char* str) {
 }
 
 // get an open variable for temporary use, reuse one if its free, create a new one if none are
-//static int getTempVar() {
-
-//}
+static int getTempVar() {
+    int i = 0;
+    while (tempVarsInUse[i] > 0 && i < STACKSIZE) {
+        i++;
+    }
+    return i;
+}
 
 // frees a temp variable, using the given variable number
-//static int freeTempVar(int tempVar) {
-
-//}
+static void freeTempVar(int tempVar) {
+    // sets it to free
+    tempVarsInUse[tempVar] = 0;
+}
 
