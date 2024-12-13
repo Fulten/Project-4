@@ -44,7 +44,7 @@ static char* stack[STACKSIZE];
 static int stackPosition = -1;
 
 // keep track of each loop in the program to prevent collisions
-static int loopCount = 0;
+//static int loopCount = 0;
 
 // store info for debugging
 static int tkLine = 0;
@@ -77,7 +77,7 @@ void compiler(token* root, char* fileName) {
         // print the stop command
         fprintf(filePtr, "STOP\n");
         // variable used to store temporary data
-        fprintf(filePtr, "buff 0\n");
+        fprintf(filePtr, "_buff 0\n");
 
         // close the file
 		fclose(filePtr);
@@ -105,9 +105,6 @@ static void vars(token* node) {
             exit(1);
         }
         
-        // TODO
-        printf("%d %d\n", loopCount, tkValue);
-
         push(tkInstance);
         varCount++;
 
@@ -188,9 +185,9 @@ static void stat(token* node) {
 static void cin(token* node) {
     if (node) {
         // read input into buffer
-        fprintf(filePtr, "READ buff\n");
+        fprintf(filePtr, "READ _buff\n");
         // store that input into the ACC
-        fprintf(filePtr, "LOAD buff\n");
+        fprintf(filePtr, "LOAD _buff\n");
 
         // the hard part, put the ACC into the identifier
         int pos = find(node->child2->tokenInstance);
@@ -204,12 +201,12 @@ static void cin(token* node) {
 // c1  c2
 static void cout(token* node) {
     if (node) {
-        expr(node);
+        expr(node->child2);
         // the ACC should hold the evaluation of the expression
         // store the ACC into buff
-        fprintf(filePtr, "STORE buff\n");
+        fprintf(filePtr, "STORE _buff\n");
         // write buff to output
-        fprintf(filePtr, "WRITE buff\n");
+        fprintf(filePtr, "WRITE _buff\n");
     }
 }
 
@@ -218,8 +215,8 @@ static void cout(token* node) {
 // c1  c2
 static void expr(token* node) {
     if (node) {
-        N(node);
-        exprPrime(node);
+        N(node->child1);
+        exprPrime(node->child2);
     }
 }
 
@@ -236,8 +233,8 @@ static void exprPrime(token* node) {
 // c1  c2
 static void N(token* node) {
     if (node) {
-        A(node);
-        NPrime(node);
+        A(node->child1);
+        NPrime(node->child2);
     }
 }
 
@@ -254,8 +251,8 @@ static void NPrime(token* node) {
 // c1  c2
 static void A(token* node) {
     if (node) {
-        M(node);
-        APrime(node);
+        M(node->child1);
+        APrime(node->child2);
     }
 }
 
@@ -279,7 +276,7 @@ static void M(token* node) {
         }
         // otherwise R
         else {
-            R(node);
+            R(node->child1);
         }
     }
 }
@@ -290,22 +287,21 @@ static void R(token* node) {
     if (node) {
         // ( <expr> )
         if (node->child1->tokId == DELIM_tk || *node->child1->tokenInstance == '(') {
-            // TODO
-            expr(node);
+            expr(node->child2);
         }
         // identifier
         else if (node->child1->tokId == IDENT_tk) {
             // identifier being refrenced
             // load the identifier into the ACC
-            int pos = find(node->child2->tokenInstance);
+            int pos = find(node->child1->tokenInstance);
             fprintf(filePtr, "STACKR %d\n", pos);
         }
         // number
         else if (node->child1->tokId == NUM_tk) {
             // numerical constant
-            // TODO
+            int val = atoi(node->child1->tokenInstance);
+            fprintf(filePtr, "LOAD %d\n", val);
         }
-
     }
 }
 // adds a token to the stack
@@ -370,4 +366,13 @@ static int find(char* str) {
     return -1;
 }
 
+// get an open variable for temporary use, reuse one if its free, create a new one if none are
+//static int getTempVar() {
+
+//}
+
+// frees a temp variable, using the given variable number
+//static int freeTempVar(int tempVar) {
+
+//}
 

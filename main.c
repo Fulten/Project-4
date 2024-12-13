@@ -66,6 +66,7 @@ int main(int argc, char** argv) {
 
 		// run code generation
 		compiler(root, fileName);
+		printf("Compilation Successful!!\n");
 
         return EXIT_SUCCESS;
     }
