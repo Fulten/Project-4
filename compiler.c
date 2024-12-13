@@ -277,7 +277,26 @@ static void A(token* node) {
 // c1 c2  c3       |
 static void APrime(token* node) {
     if (node) {
-        // TODO
+        // store the numerator for later
+        int numerator = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", numerator);
+
+        M(node->child2);
+
+        // store the denominator
+        int denominator = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", denominator);
+
+        // loads the numerator back into the ACC
+        fprintf(filePtr, "LOAD _t%d\n", numerator);
+        // do the division
+        fprintf(filePtr, "DIV _t%d\n", denominator);
+
+        // release the temp vars
+        freeTempVar(numerator);
+        freeTempVar(denominator);
+
+        APrime(node->child3);
     }
 }
 
@@ -393,6 +412,7 @@ static int getTempVar() {
     while (tempVarsInUse[i] > 0 && i < STACKSIZE) {
         i++;
     }
+    tempVarsInUse[i] = 1;
     return i;
 }
 
