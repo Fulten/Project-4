@@ -255,7 +255,7 @@ token* N() { // <A> <NPrime>
     return tNode;
 }
 
-token* NPrime() { // + <NPrime> | * <NPrime> | empty
+token* NPrime() { // + <A> <NPrime> | * <A> <NPrime> | empty
 
     token* tNode = createNonterminalToken("<NPrime>");
 
