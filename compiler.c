@@ -529,6 +529,7 @@ static void ifTerm(token* node) {
 
         // else
         elseTerm(node->child9);
+
         // after else
         fprintf(filePtr, "_cE%d: NOOP\n", conditionalNum); // skip else if true
     }
@@ -541,9 +542,49 @@ static void elseTerm(token* node) {
     stat(node->child2);
 }
 
+// code gen
+// while [  <expr> <RO> <expr> ]  <stat>
+// c1    c2 c3     c4   c5     c6 c7
 static void loop1(token* node) {
     if (node) {
-        // TODO
+        // store the conditional used by RO for the later options
+        int conditionalNum = conditional;
+
+        // print the start label at the top of the loop
+        fprintf(filePtr, "_LT%d: NOOP\n", conditionalNum); // loop start
+
+        // then evaluate the conditional
+        // get first expression
+        expr(node->child3);
+        int num1 = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", num1); // store it
+
+        // get the second expression
+        expr(node->child5);
+        int num2 = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", num2); // store it
+
+        // loads the first number back into the ACC
+        fprintf(filePtr, "LOAD _t%d\n", num1);
+        // find the difference
+        fprintf(filePtr, "SUB _t%d\n", num2);
+
+        // release the temp vars
+        freeTempVar(num1);
+        freeTempVar(num2);
+
+        // then use the resulting value in comparision
+        RO(node->child4);
+        conditional++; // increment conditional to prevent collisions with conditionals in statement
+
+        fprintf(filePtr, "_cT%d: NOOP\n", conditionalNum); // true
+
+        stat(node->child7);
+
+        // return to the top of the loop
+        fprintf(filePtr, "BR _LT%d\n", conditionalNum);
+        // if RO returned false, exit loop
+        fprintf(filePtr, "_cF%d: NOOP\n", conditionalNum); // false   
     }
 }
 

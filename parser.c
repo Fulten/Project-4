@@ -1,4 +1,5 @@
 // Name: Robert Reinholdt Date: 10/29/2024
+// in retrospect, i could've greatly simplified my parse trees by cutting non essential non terminals
 
 #include <unistd.h>
 #include <stdio.h>
