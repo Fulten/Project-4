@@ -99,11 +99,6 @@ void compiler(token* root, char* fileName) {
             fprintf(filePtr, "_t%d 0\n", i);
             i++;
         }
-        // temp variables used for source control
-        for (i = 0; i < conditional; i ++) {
-            fprintf(filePtr, "_cT%d 0\n", i);
-            fprintf(filePtr, "_cF%d 0\n", i);
-        }
 
         // close the file
 		fclose(filePtr);
@@ -542,7 +537,7 @@ static void elseTerm(token* node) {
     stat(node->child2);
 }
 
-// code gen
+// code gen, while RO conditional is true
 // while [  <expr> <RO> <expr> ]  <stat>
 // c1    c2 c3     c4   c5     c6 c7
 static void loop1(token* node) {
@@ -588,9 +583,32 @@ static void loop1(token* node) {
     }
 }
 
+// code gen, until expr is non zero
+// until [  <expr> ]  <stat>
+// c1    c2 c3     c4 c5 
 static void loop2(token* node) {
     if (node) {
-        // TODO
+        int conditionalNum = conditional;
+
+        // print the start label at the top of the loop
+        fprintf(filePtr, "_LT%d: NOOP\n", conditionalNum); // loop start
+
+        // evaluate the expression into ACC
+        expr(node->child3);
+
+        // if expression is zero goto statments
+        fprintf(filePtr, "BRZERO _LS%d\n", conditionalNum);
+        fprintf(filePtr, "BR _LE%d\n", conditionalNum); // if not zero goto exit
+
+        fprintf(filePtr, "_LS%d: NOOP\n", conditionalNum); // statment start   
+        
+        stat(node->child5);
+
+        // goto top label
+        fprintf(filePtr, "BR _LT%d\n", conditionalNum);
+
+        // exit label
+        fprintf(filePtr, "_LE%d: NOOP\n", conditionalNum);  
     }
 }
 
