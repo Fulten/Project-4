@@ -236,11 +236,30 @@ static void expr(token* node) {
     }
 }
 
+// code gen
 // -  <expr> | empty
 // c1 c2     |
 static void exprPrime(token* node) {
     if (node) {
-        // TODO
+        // store the first number for later
+        int num1 = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", num1);
+
+        expr(node->child2);
+
+        // store the second number
+        int num2 = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", num2);
+
+        // loads the first number back into the ACC
+        fprintf(filePtr, "LOAD _t%d\n", num1);
+        // do subtraction
+        fprintf(filePtr, "SUB _t%d\n", num2);
+
+        // release the temp vars
+        freeTempVar(num1);
+        freeTempVar(num2);
+
     }
 }
 
@@ -278,6 +297,8 @@ static void NPrime(token* node) {
             // release the temp vars
             freeTempVar(num1);
             freeTempVar(num2);
+
+            NPrime(node->child3);
         }
         // multiplication
         else if (node->child1->tokId == OP_tk && *node->child1->tokenInstance == '*') {

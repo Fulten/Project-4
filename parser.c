@@ -332,7 +332,7 @@ token* APrime() { // / <M> <APrime> | empty
 
 token* M() { // :<M> | <R>
 
-    token* tNode = createNonterminalToken("M");
+    token* tNode = createNonterminalToken("<M>");
 
     // if we're in an error state, or prematurely hit eof return
     if (tk->tokId == ERR_tk || tk->tokId == EOF_tk) {
