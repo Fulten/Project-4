@@ -108,10 +108,8 @@ static void vars(token* node) {
         push(tkInstance);
         varCount++;
 
-        // empty ACC
-        fprintf(filePtr, "MULT 0\n");
-        // put variable into ACC
-        fprintf(filePtr, "ADD %d\n", tkValue);
+        // load variable into ACC
+        fprintf(filePtr, "LOAD %d\n", tkValue);
         // write the data onto the top of the stack
         fprintf(filePtr, "STACKW 0\n");
 
@@ -256,6 +254,7 @@ static void A(token* node) {
     }
 }
 
+// code gen
 // /  <M> <APrime> | empty
 // c1 c2  c3       |
 static void APrime(token* node) {
@@ -264,7 +263,6 @@ static void APrime(token* node) {
     }
 }
 
-
 // code gen
 //  :<M> | <R>
 // c1 c2 | c1
@@ -272,7 +270,10 @@ static void M(token* node) {
     if (node) {
         // negation
         if (node->child1->tokId == OP_tk && *node->child1->tokenInstance == ':') {
-            // multiply ACC by -1
+            // get the value of M into the ACC
+            M(node->child2);
+            // multiply the value of ACC by -1
+            fprintf(filePtr, "MULT -1\n");
         }
         // otherwise R
         else {
@@ -281,6 +282,7 @@ static void M(token* node) {
     }
 }
 
+// code gen
 // (  <expr>  ) | Identifier | Integer
 // c1 c2      c3| c1         | c1
 static void R(token* node) {
@@ -304,6 +306,7 @@ static void R(token* node) {
         }
     }
 }
+
 // adds a token to the stack
 static void push(char* str) {
     stackPosition++;
