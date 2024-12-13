@@ -42,8 +42,9 @@ static void APrime(token* node);
 static void M(token* node);
 static void R(token* node);
 
-//static void RO(token* node);
+static void RO(token* node);
 static void ifTerm(token* node);
+static void elseTerm(token* node);
 static void loop1(token* node);
 static void loop2(token* node);
 static void assign(token* node);
@@ -55,7 +56,7 @@ static char* stack[STACKSIZE];
 static int stackPosition = -1;
 
 // keep track of each loop in the program to prevent collisions
-//static int loopCount = 0;
+static int conditional = 0;
 
 // information for temporary variables
 // -1 means uninitilized, 0 means free, 1 means in use
@@ -97,6 +98,11 @@ void compiler(token* root, char* fileName) {
         while(tempVarsInUse[i] > -1 && i < STACKSIZE) {
             fprintf(filePtr, "_t%d 0\n", i);
             i++;
+        }
+        // temp variables used for source control
+        for (i = 0; i < conditional; i ++) {
+            fprintf(filePtr, "_cT%d 0\n", i);
+            fprintf(filePtr, "_cF%d 0\n", i);
         }
 
         // close the file
@@ -446,18 +452,93 @@ static void R(token* node) {
     }
 }
 
+// code gen
 // > | < | == | ...
-// c1| c1| c1 |
-//static void RO(token* node) {
-//    if (node) {
-        // TODO
-//    }
-//}
+// c1| c1| c1 | c1
+static void RO(token* node) {
+    if (node) {
+        // the difference between two expressions will be in the ACC
+        // greater than
+        if (!strcmp(node->child1->tokenInstance, ">")) {
+            // if ACC is positive
+            fprintf(filePtr, "BRPOS _cT%d\n", conditional); // if true
+            fprintf(filePtr, "BR _cF%d\n", conditional); // if false
+        }
+        // less than
+        else if (!strcmp(node->child1->tokenInstance, "<")) {
+            // if ACC is negative
+            fprintf(filePtr, "BRNEG _cT%d\n", conditional); // if true
+            fprintf(filePtr, "BR _cF%d\n", conditional); // if false
+        }
+        // equal to
+        else if (!strcmp(node->child1->tokenInstance, "==")) {
+            // if ACC is zero
+            fprintf(filePtr, "BRZERO _cT%d\n", conditional); // if true
+            fprintf(filePtr, "BR _cF%d\n", conditional); // if false
+        }
+        // not equal to
+        else if (!strcmp(node->child1->tokenInstance, "...")) {
+            // if ACC is not zero
+            fprintf(filePtr, "BRZERO _cF%d\n", conditional); // if true
+            fprintf(filePtr, "BR _cT%d\n", conditional); // if false
+        }
+    }
+}
 
+// code gen
+// if [  <expr> <RO> <expr> ]  then <stat> <else>
+// c1 c2 c3     c4   c5     c6 c7   c8     c9
 static void ifTerm(token* node) {
     if (node) {
-        // TODO
+        // first evaluate the conditional
+        // get first expression
+        expr(node->child3);
+        int num1 = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", num1); // store it
+
+        // get the second expression
+        expr(node->child5);
+        int num2 = getTempVar();
+        fprintf(filePtr, "STORE _t%d\n", num2); // store it
+
+        // loads the first number back into the ACC
+        fprintf(filePtr, "LOAD _t%d\n", num1);
+        // find the difference
+        fprintf(filePtr, "SUB _t%d\n", num2);
+
+        // release the temp vars
+        freeTempVar(num1);
+        freeTempVar(num2);
+
+        // then use the resulting value in comparision
+        RO(node->child4);
+        
+        // store the conditional used by RO for the later options
+        int conditionalNum = conditional;
+        conditional++; // increment conditional to prevent collisions with conditionals in statement
+
+        // setup labels for RO to jump to
+        fprintf(filePtr, "_cT%d: NOOP\n", conditionalNum); // true
+        // then
+        stat(node->child8);
+
+        // jump to where the end of the else part would be
+        fprintf(filePtr, "BR _cE%d\n", conditionalNum); // if false
+
+        fprintf(filePtr, "_cF%d: NOOP\n", conditionalNum); // false
+
+        // else
+        elseTerm(node->child9);
+        // after else
+        fprintf(filePtr, "_cE%d: NOOP\n", conditionalNum); // skip else if true
     }
+}
+
+// code gen
+// else <stat> | empty
+// c1   c2     |
+static void elseTerm(token* node) {
+    stat(node->child2);
 }
 
 static void loop1(token* node) {
