@@ -82,7 +82,7 @@ token* program() {
 
     // check if starting tk is BEGIN
     if (tk->tokId != BG_tk) {
-        printf("PARSER ERROR: language syntax always starts with a BEGIN token, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: language syntax always starts with a BEGIN token, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         exit(1);
     }
     
@@ -94,7 +94,7 @@ token* program() {
 
     // get the end tk after the block
     if (tk->tokId != END_tk) {
-        printf("PARSER ERROR: language syntax always ends with an END token, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: language syntax always ends with an END token, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         exit(1);
     }
     
@@ -115,7 +115,7 @@ token* block() { // { <vars> <stats> }
     }
 
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != '{') {
-        printf("PARSER ERROR: block nonterminal should start with an open bracket \"{\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: block nonterminal should start with an open bracket \"{\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -128,7 +128,7 @@ token* block() { // { <vars> <stats> }
     
 
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != '}') {
-        printf("PARSER ERROR: block nonterminal should end with an closed bracket \"}\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: block nonterminal should end with an closed bracket \"}\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -159,7 +159,7 @@ token* vars() { // empty | identifier Identifier := Integer ; <vars>
 
     // check for an identifier
     if (tk->tokId != IDENT_tk) {
-        printf("PARSER ERROR: expected Identifier, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: vars, expected Identifier, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -169,7 +169,7 @@ token* vars() { // empty | identifier Identifier := Integer ; <vars>
 
     // check for the := operator
     if (tk->tokId != OP_tk || strcmp(tk->tokenInstance, ":=") != 0) {
-        printf("PARSER ERROR: expected operator \":=\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected operator \":=\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -179,7 +179,7 @@ token* vars() { // empty | identifier Identifier := Integer ; <vars>
 
     // check for a number
     if (tk->tokId != NUM_tk) {
-        printf("PARSER ERROR: expected number, recived \"%s\" token instead.", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected number, recived \"%s\" token instead. location(line.char): %s", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -189,7 +189,7 @@ token* vars() { // empty | identifier Identifier := Integer ; <vars>
 
     // check for the a semicolon ";"
     if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-        printf("PARSER ERROR: block nonterminal should start with an open bracket \"{\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: block nonterminal should start with an open bracket \"{\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -374,7 +374,7 @@ token* R() { // ( <expr> ) | Identifier | Integer
         tNode->child2 = expr();
 
         if (tk->tokId != DELIM_tk || *tk->tokenInstance != ')') {
-            printf("PARSER ERROR: expected \"(\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected \"(\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -401,7 +401,7 @@ token* R() { // ( <expr> ) | Identifier | Integer
         return tNode;
     }
 
-    printf("PARSER ERROR: invalid token for stat, recived \"%s\" token.\n", getTokenName(tk->tokId));
+    printf("PARSER ERROR: invalid token for stat, recived \"%s\" token. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
     printf("Token Instance: \"%s\"\n", tk->tokenInstance);
     exit(1);
 }
@@ -451,7 +451,7 @@ token* RO() { // > | < | == | ...
         return tNode;
     }
 
-    printf("PARSER ERROR: RO expects a comparison operator, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+    printf("PARSER ERROR: RO expects a comparison operator, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
     printf("Token Instance: \"%s\"\n", tk->tokenInstance);
     exit(1);
 }
@@ -508,7 +508,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -525,7 +525,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -549,7 +549,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -566,7 +566,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -583,7 +583,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -600,7 +600,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -617,7 +617,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -634,7 +634,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
 
         // check for a semicolon
         if (tk->tokId != OP_tk || *tk->tokenInstance != ';') {
-            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+            printf("PARSER ERROR: expected semicolon \";\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
             printf("Token Instance: \"%s\"\n", tk->tokenInstance);
             exit(1);
         }
@@ -645,7 +645,7 @@ token* stat() { // <in> ; | <out> ; | <block> | <if> ; | <loop1> ; | <loop2> ; |
         return tNode;
     }
     
-    printf("PARSER ERROR: invalid token for stat, recived \"%s\" token.\n", getTokenName(tk->tokId));
+    printf("PARSER ERROR: invalid token for stat, recived \"%s\" token. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
     printf("Token Instance: \"%s\"\n", tk->tokenInstance);
     exit(1);
 }
@@ -661,7 +661,7 @@ token* in() { // cin Identifier
 
     // check for gateway
     if (tk->tokId != CIN_tk) {
-        printf("PARSER ERROR: expected cin, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected cin, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -671,7 +671,7 @@ token* in() { // cin Identifier
 
     // check for an identifier
     if (tk->tokId != IDENT_tk) {
-        printf("PARSER ERROR: expected Identifier, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: in: expected Identifier, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -692,7 +692,7 @@ token* out() { // out <expr>
     }
     // check for cout
     if (tk->tokId != COUT_tk) {
-        printf("PARSER ERROR: expected gateway, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected gateway, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -716,7 +716,7 @@ token* ifTerm() { // if [ <expr> <RO> <expr> ] then <stat> <else>
     
     // check for if
     if (tk->tokId != IF_tk) {
-        printf("PARSER ERROR: expected if, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected if, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -726,7 +726,7 @@ token* ifTerm() { // if [ <expr> <RO> <expr> ] then <stat> <else>
 
     // check for opening bracket
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != '[') {
-        printf("PARSER ERROR: if statement should be deliniated with an opening bracket \"[\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: if statement should be deliniated with an opening bracket \"[\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -740,7 +740,7 @@ token* ifTerm() { // if [ <expr> <RO> <expr> ] then <stat> <else>
 
     // check for closing bracket
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != ']') {
-        printf("PARSER ERROR: if statment should be terminate with a closed bracket \"]\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: if statment should be terminate with a closed bracket \"]\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -750,7 +750,7 @@ token* ifTerm() { // if [ <expr> <RO> <expr> ] then <stat> <else>
     
     // check for then
     if (tk->tokId != THEN_tk) {
-        printf("PARSER ERROR: expected then, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected then, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -798,7 +798,7 @@ token* loop1() { // while [ <expr> <RO> <expr> ] <stat>
 
     // check for while
     if (tk->tokId != WHILE_tk) {
-        printf("PARSER ERROR: expected while, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected while, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -808,7 +808,7 @@ token* loop1() { // while [ <expr> <RO> <expr> ] <stat>
 
     // check for opening bracket
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != '[') {
-        printf("PARSER ERROR: if statement should be deliniated with an opening bracket \"[\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: if statement should be deliniated with an opening bracket \"[\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -822,7 +822,7 @@ token* loop1() { // while [ <expr> <RO> <expr> ] <stat>
 
     // check for closing bracket
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != ']') {
-        printf("PARSER ERROR: if statment should be terminate with a closed bracket \"]\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: if statment should be terminate with a closed bracket \"]\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -846,7 +846,7 @@ token* loop2() { // until [ <expr> ] <stat>
 
     // check for while
     if (tk->tokId != UNTIL_tk) {
-        printf("PARSER ERROR: expected until, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected until, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -856,7 +856,7 @@ token* loop2() { // until [ <expr> ] <stat>
 
     // check for opening bracket
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != '[') {
-        printf("PARSER ERROR: if statement should be deliniated with an opening bracket \"[\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: if statement should be deliniated with an opening bracket \"[\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -868,7 +868,7 @@ token* loop2() { // until [ <expr> ] <stat>
 
     // check for closing bracket
     if (tk->tokId != DELIM_tk || *tk->tokenInstance != ']') {
-        printf("PARSER ERROR: if statment should be terminate with a closed bracket \"]\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: if statment should be terminate with a closed bracket \"]\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -891,7 +891,7 @@ token* assign() { // set Identifier = <expr>
     }
     // check for set
     if (tk->tokId != SET_tk) {
-        printf("PARSER ERROR: expected set, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected set, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -901,7 +901,7 @@ token* assign() { // set Identifier = <expr>
     
     // check for an identifier
     if (tk->tokId != IDENT_tk) {
-        printf("PARSER ERROR: expected Identifier, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: assign: expected Identifier, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -911,7 +911,7 @@ token* assign() { // set Identifier = <expr>
 
     // check for assignment operator
     if (tk->tokId != OP_tk || *tk->tokenInstance != '=') {
-        printf("PARSER ERROR: expected \"=\", recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected \"=\", recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -934,7 +934,7 @@ token* label() { // portal Identifer
     }
     // check for gateway
     if (tk->tokId != PORT_tk) {
-        printf("PARSER ERROR: expected portal, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected portal, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -944,7 +944,7 @@ token* label() { // portal Identifer
     
     // check for an identifier
     if (tk->tokId != IDENT_tk) {
-        printf("PARSER ERROR: expected Identifier, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: portal: expected Identifier, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -966,7 +966,7 @@ token* gotoTerm() { // gateway Identifier
 
     // check for gateway
     if (tk->tokId != GATE_tk) {
-        printf("PARSER ERROR: expected gateway, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: expected gateway, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }
@@ -976,7 +976,7 @@ token* gotoTerm() { // gateway Identifier
 
     // check for an identifier
     if (tk->tokId != IDENT_tk) {
-        printf("PARSER ERROR: expected Identifier, recived \"%s\" token instead.\n", getTokenName(tk->tokId));
+        printf("PARSER ERROR: gateway: expected Identifier, recived \"%s\" token instead. location(line.char): %s\n", getTokenName(tk->tokId), tk->location);
         printf("Token Instance: \"%s\"\n", tk->tokenInstance);
         exit(1);
     }

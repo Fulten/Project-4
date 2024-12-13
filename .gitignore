@@ -5,6 +5,7 @@ compfs
 
 # test files
 test?.text
+test??.text
 
 # other
 temp_rw
@@ -12,3 +13,4 @@ temp_rw
 
 #output
 test?.text.asm
+test??.text.asm

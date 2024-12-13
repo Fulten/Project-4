@@ -42,8 +42,13 @@ static void APrime(token* node);
 static void M(token* node);
 static void R(token* node);
 
-static void RO(token* node);
+//static void RO(token* node);
+static void ifTerm(token* node);
+static void loop1(token* node);
+static void loop2(token* node);
 static void assign(token* node);
+static void label(token* node);
+static void gotoTerm(token* node);
 
 // stack for storing variables in use
 static char* stack[STACKSIZE];
@@ -191,30 +196,31 @@ static void stat(token* node) {
             cout(node->child1);
         }
         // block
-        if (node->child1->tokId == DELIM_tk || *node->child1->tokenInstance == '{') {
+        if (!strcmp(node->child1->tokenInstance, "<block>")) {
             block(node->child1);
         }
         // if
-        if (node->child1->tokId == IF_tk) {
+        if (!strcmp(node->child1->tokenInstance, "<ifTerm>")) {
             ifTerm(node->child1);
         }
         // loop1
-        if (node->child1->tokId == WHILE_tk) {
+        if (!strcmp(node->child1->tokenInstance, "<loop1>")) {
             loop1(node->child1);
         }
         // loop2
-        if (node->child1->tokId == UNTIL_tk) {
+        if (!strcmp(node->child1->tokenInstance, "<loop2>")) {
             loop2(node->child1);
         }
         // set
-        if (node->child1->tokId == SET_tk) {
+        if (!strcmp(node->child1->tokenInstance, "<assign>")) {
             assign(node->child1);
         }
         // goto
-        if (node->child1->tokId == GATE_tk) {
+        if (!strcmp(node->child1->tokenInstance, "<gotoTerm>")) {
             gotoTerm(node->child1);
         }
-        if (node->child1->tokId == PORT_tk) {
+        // label
+        if (!strcmp(node->child1->tokenInstance, "<label>")) {
             label(node->child1);
         }
     }
@@ -442,12 +448,62 @@ static void R(token* node) {
 
 // > | < | == | ...
 // c1| c1| c1 |
-static void RO(token* node) {
-    // TODO
+//static void RO(token* node) {
+//    if (node) {
+        // TODO
+//    }
+//}
+
+static void ifTerm(token* node) {
+    if (node) {
+        // TODO
+    }
 }
 
-static void assign(token* node) {
+static void loop1(token* node) {
+    if (node) {
+        // TODO
+    }
+}
 
+static void loop2(token* node) {
+    if (node) {
+        // TODO
+    }
+}
+
+// code gen, assignment
+// set Identifier =  <expr>
+// c1  c2         c3 c4
+static void assign(token* node) {
+    if (node) {
+        // get the location of the variable on the stack
+        int pos = find(node->child2->tokenInstance);
+        // evalutate the expression
+        expr(node->child4);
+        // write the resulting ACC to the stack location
+        fprintf(filePtr, "STACKW %d\n", pos);
+    }
+}
+
+// code gen
+// portal Identifer
+// c1     c2
+static void label(token* node) {
+    if (node) {
+        // print the label for goto
+        fprintf(filePtr, "%s: NOOP\n", node->child2->tokenInstance);
+    }
+}
+
+// code gen
+// gateway Identifier
+// c1      c2
+static void gotoTerm(token* node) {
+    if (node) {
+        // print the goto function
+        fprintf(filePtr, "BR %s\n", node->child2->tokenInstance);
+    }
 }
 
 // adds a token to the stack
