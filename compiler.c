@@ -42,6 +42,9 @@ static void APrime(token* node);
 static void M(token* node);
 static void R(token* node);
 
+static void RO(token* node);
+static void assign(token* node);
+
 // stack for storing variables in use
 static char* stack[STACKSIZE];
 static int stackPosition = -1;
@@ -179,13 +182,41 @@ static void mstat(token* node) {
 // c1   c2| c1    c2| c1      | c1   c2| c1      c2| c1      c2| c1       c2| c1     c2| c1      c2
 static void stat(token* node) {
     if (node) {
+        // cin
         if (!strcmp(node->child1->tokenInstance, "<in>")) {
             cin(node->child1);
         }
+        // cout
         if (!strcmp(node->child1->tokenInstance, "<out>")) {
             cout(node->child1);
         }
-        // TODO
+        // block
+        if (node->child1->tokId == DELIM_tk || *node->child1->tokenInstance == '{') {
+            block(node->child1);
+        }
+        // if
+        if (node->child1->tokId == IF_tk) {
+            ifTerm(node->child1);
+        }
+        // loop1
+        if (node->child1->tokId == WHILE_tk) {
+            loop1(node->child1);
+        }
+        // loop2
+        if (node->child1->tokId == UNTIL_tk) {
+            loop2(node->child1);
+        }
+        // set
+        if (node->child1->tokId == SET_tk) {
+            assign(node->child1);
+        }
+        // goto
+        if (node->child1->tokId == GATE_tk) {
+            gotoTerm(node->child1);
+        }
+        if (node->child1->tokId == PORT_tk) {
+            label(node->child1);
+        }
     }
 }
 
@@ -273,6 +304,7 @@ static void N(token* node) {
     }
 }
 
+// code gen
 // + <A>  <NPrime> | * <A>  <NPrime> | empty
 // c1 c2       | c1 c2       |
 static void NPrime(token* node) {
@@ -406,6 +438,16 @@ static void R(token* node) {
             fprintf(filePtr, "LOAD %d\n", val);
         }
     }
+}
+
+// > | < | == | ...
+// c1| c1| c1 |
+static void RO(token* node) {
+    // TODO
+}
+
+static void assign(token* node) {
+
 }
 
 // adds a token to the stack
