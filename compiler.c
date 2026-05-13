@@ -100,6 +100,8 @@ void compiler(token* root, char* fileName) {
             i++;
         }
 
+        printf("output file: %s, ", compiledFileName);
+
         // close the file
 		fclose(filePtr);
     }
@@ -601,7 +603,7 @@ static void loop2(token* node) {
         fprintf(filePtr, "BR _LE%d\n", conditionalNum); // if not zero goto exit
 
         fprintf(filePtr, "_LS%d: NOOP\n", conditionalNum); // statment start   
-        
+
         stat(node->child5);
 
         // goto top label

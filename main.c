@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
 
     // run the parser
     if ((root = parser(fileName)) != NULL) {
-        printf("Scanner Test: Returned Success!\n");
+        //printf("Scanner Test: Returned Success!\n");
 		remove("temp_rw");
 
 		// DEBUG
